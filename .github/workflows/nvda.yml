@@ -1,0 +1,56 @@
+name: nvda-pass
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: number of machines
+        default: "16"
+      mode:
+        description: read (down arrow through every page) or tab (Tab key through forms)
+        default: read
+      list:
+        description: page list file
+        default: urls.txt
+      cap:
+        description: most items per page
+        default: "1500"
+      inject_css:
+        description: CSS to try on the live pages during the run (testing a fix before it ships)
+        default: ""
+jobs:
+  read:
+    runs-on: windows-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      # A machine with no pages on a short list skips the installs and the read (2026-12-01).
+      - name: this machine's pages
+        id: mine
+        shell: bash
+        run: awk -v s=${{ matrix.shard }} 'NF && (NR-1) % 16 == s' ${{ inputs.list }} > mine.txt && wc -l mine.txt && echo "n=$(grep -c . mine.txt || true)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.mine.outputs.n != '0'
+        with:
+          node-version: 22
+      - run: npm ci
+        if: steps.mine.outputs.n != '0'
+      - run: npx --no-install guidepup install nvda
+        if: steps.mine.outputs.n != '0'
+      - name: NVDA reads every page
+        if: steps.mine.outputs.n != '0'
+        shell: bash
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+          ROUND_MIN: "300"
+          NVDA_MODE: ${{ inputs.mode }}
+          NVDA_INJECT_CSS: ${{ inputs.inject_css }}
+        run: node nvda_pass.mjs mine.txt out-${{ matrix.shard }}.jsonl ${{ inputs.cap }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.shard }}
+          path: out-*.jsonl
