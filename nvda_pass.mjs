@@ -74,11 +74,27 @@ try {
     // NVDA_MODE=tab: move with the Tab key only (never Enter or Space, so nothing is ever submitted) and keep what
     // NVDA says on each control: proves every field announces its label the way a screen reader user fills a form.
     const TAB = process.env.NVDA_MODE === 'tab';
+    // NVDA_DEBUG=1 (2026-12-03): for each key, the element that has focus and exactly what NVDA said, so a control
+    // missing from the log can be told apart from a control NVDA never reached.
+    const DEBUG = !!process.env.NVDA_DEBUG;
+    const steps = [];
+    let seen = 0;
     for (let i = 0; i < MAX_ITEMS; i++) {
       if (i && i % 40 === 0 && !front()) { lostFront = true; err = (err || '') + ' lost front window'; break; }
       if (TAB) await nvda.press('Tab'); else await nvda.next();
       const p = (await nvda.lastSpokenPhrase()) || '';
       items.push(p);
+      if (DEBUG) {
+        const lg = await nvda.spokenPhraseLog();
+        const focus = await page.evaluate(() => {
+          const a = document.activeElement;
+          if (!a || a === document.body) return 'body';
+          const name = a.getAttribute('aria-label') || (a.labels && a.labels[0] && a.labels[0].textContent) || a.textContent || '';
+          return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (a.type ? '[' + a.type + ']' : '') + ' ' + name.trim().replace(/\s+/g, ' ').slice(0, 60);
+        }).catch(() => '?');
+        steps.push({ focus, said: lg.slice(seen) });
+        seen = lg.length;
+      }
       if (p === last) { same++; if (same >= 3) break; } else same = 0;
       if (TAB && i > 5 && p === items[0]) break; // focus came back round to the start
       last = p;
@@ -90,7 +106,7 @@ try {
     const title = await page.title().catch(() => '');
     fs.appendFileSync(outFile, JSON.stringify({
       url, status, err, title, items: items.length, capped: items.length >= MAX_ITEMS,
-      secs: Math.round((Date.now() - started) / 1000), spoken: log,
+      secs: Math.round((Date.now() - started) / 1000), spoken: log, ...(DEBUG ? { steps } : {}),
     }) + '\n');
     n++;
     if (lostFront) { console.log('STOPPED: lost the front window mid-page'); break; }
