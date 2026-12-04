@@ -85,6 +85,7 @@ try {
       const p = (await nvda.lastSpokenPhrase()) || '';
       items.push(p);
       if (DEBUG) {
+        await sleep(1500);   // let NVDA finish speaking before anything is read or pressed
         const lg = await nvda.spokenPhraseLog();
         const focus = await page.evaluate(() => {
           const a = document.activeElement;
@@ -95,7 +96,7 @@ try {
         const said = lg.slice(seen);
         // then ask NVDA what has focus (NVDA+Tab: reads only, presses nothing on the page)
         await nvda.perform(nvda.keyboardCommands.reportCurrentFocus).catch(() => {});
-        await sleep(500);
+        await sleep(1500);
         const lg2 = await nvda.spokenPhraseLog();
         steps.push({ focus, said, report: lg2.slice(lg.length) });
         seen = lg2.length;
