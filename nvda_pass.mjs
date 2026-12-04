@@ -98,7 +98,8 @@ try {
         await nvda.perform(nvda.keyboardCommands.reportCurrentFocus).catch(() => {});
         await sleep(1500);
         const lg2 = await nvda.spokenPhraseLog();
-        steps.push({ focus, said, report: lg2.slice(lg.length) });
+        const item = await nvda.itemText().catch((e) => 'ERR ' + String(e.message || e).slice(0, 80));   // NVDA's own current object, not speech
+        steps.push({ focus, said, report: lg2.slice(lg.length), item });
         seen = lg2.length;
       }
       if (p === last) { same++; if (same >= 3) break; } else same = 0;
