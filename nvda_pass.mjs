@@ -92,8 +92,13 @@ try {
           const name = a.getAttribute('aria-label') || (a.labels && a.labels[0] && a.labels[0].textContent) || a.textContent || '';
           return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (a.type ? '[' + a.type + ']' : '') + ' ' + name.trim().replace(/\s+/g, ' ').slice(0, 60);
         }).catch(() => '?');
-        steps.push({ focus, said: lg.slice(seen) });
-        seen = lg.length;
+        const said = lg.slice(seen);
+        // then ask NVDA what has focus (NVDA+Tab: reads only, presses nothing on the page)
+        await nvda.perform(nvda.keyboardCommands.reportCurrentFocus).catch(() => {});
+        await sleep(500);
+        const lg2 = await nvda.spokenPhraseLog();
+        steps.push({ focus, said, report: lg2.slice(lg.length) });
+        seen = lg2.length;
       }
       if (p === last) { same++; if (same >= 3) break; } else same = 0;
       if (TAB && i > 5 && p === items[0]) break; // focus came back round to the start
