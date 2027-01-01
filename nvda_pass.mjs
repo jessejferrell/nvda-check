@@ -58,6 +58,11 @@ try {
       status = resp ? resp.status() : null;
     } catch (e) { err = String(e.message || e).slice(0, 200); }
     await sleep(2500);
+    // [2027-01-01] The host's own "One moment, please..." screen, shown now and then to a visitor it does not know: wait for
+    // it to pass, as a person does (up to 45 s), so NVDA reads the page behind it (jgrls.org, five pages on 12/31 and 1/1).
+    let waited = 0;
+    while (!err && waited < 30 && await page.evaluate(() => /^(one moment, please|just a moment)/i.test(document.title) || /request is being verified/i.test(document.body ? document.body.innerText.slice(0, 400) : '')).catch(() => true)) { waited++; await sleep(1500); }
+    if (waited) { await page.waitForLoadState('load').catch(() => {}); await sleep(2500); }
     // NVDA_INJECT_CSS: try a style fix on the live page during the run, before deploying it (nothing is saved anywhere)
     if (process.env.NVDA_INJECT_CSS) await page.addStyleTag({ content: process.env.NVDA_INJECT_CSS }).catch(() => {});
     await page.bringToFront();
@@ -113,7 +118,7 @@ try {
     const title = await page.title().catch(() => '');
     fs.appendFileSync(outFile, JSON.stringify({
       url, status, err, title, items: items.length, capped: items.length >= MAX_ITEMS,
-      secs: Math.round((Date.now() - started) / 1000), spoken: log, ...(DEBUG ? { steps } : {}),
+      secs: Math.round((Date.now() - started) / 1000), ...(waited ? { waited } : {}), spoken: log, ...(DEBUG ? { steps } : {}),
     }) + '\n');
     n++;
     if (lostFront) { console.log('STOPPED: lost the front window mid-page'); break; }
