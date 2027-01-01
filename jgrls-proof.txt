@@ -1,6 +1,5 @@
-https://jgrls.org/?nvda=1203b
-https://jgrls.org/events/?nvda=1203b
-https://jgrls.org/st-martin-events/?nvda=1203b
-https://jgrls.org/locations/?nvda=1203b
-https://jgrls.org/ina-thompson-moss-point-library/?nvda=1203b
-https://jgrls.org/events/venues/gautier-public-library-2100-library-ln-gautier-ms-united-states/?nvda=1203b
+data:text/html,%3C%21doctype%20html%3E%3Chtml%20lang%3D%22en%22%3E%3Chead%3E%3Ctitle%3EOne%20moment%2C%20please...%3C%2Ftitle%3E%3C%2Fhead%3E%3Cbody%3E%3Cp%3EPlease%20wait%20while%20your%20request%20is%20being%20verified...%3C%2Fp%3E%3Cscript%3EsetTimeout%28%28%29%3D%3E%7Bdocument.title%3D%22Planted%20page%22%3Bdocument.body.innerHTML%3D%22%3Cmain%3E%3Ch1%3EThe%20real%20page%20heading%3C%2Fh1%3E%3Cp%3EThese%20are%20the%20real%20words%20behind%20the%20screen.%3C%2Fp%3E%3Ca%20href%3D%27%23x%27%3EA%20real%20link%3C%2Fa%3E%3Cp%3EAnd%20a%20last%20line.%3C%2Fp%3E%3C%2Fmain%3E%22%7D%2C8000%29%3C%2Fscript%3E%3C%2Fbody%3E%3C%2Fhtml%3E
+data:text/html,%3C%21doctype%20html%3E%3Chtml%20lang%3D%22en%22%3E%3Chead%3E%3Ctitle%3EOne%20moment%2C%20please...%3C%2Ftitle%3E%3C%2Fhead%3E%3Cbody%3E%3Cp%3EPlease%20wait%20while%20your%20request%20is%20being%20verified...%3C%2Fp%3E%3C%2Fbody%3E%3C%2Fhtml%3E
+https://jgrls.org/lucedale-public-library/
+https://jgrls.org/staff/
+https://jgrls.org/events/event/%f0%9f%93%9a-adventure-awaits-at-the-next-page-turners-book-club-meeting/
